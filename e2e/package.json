@@ -1,0 +1,21 @@
+{
+  "name": "adversarial-platform-e2e",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "stack:up": "docker compose -p advtest-e2e -f ../docker-compose.yml -f ../docker-compose.e2e.yml up -d --build --wait",
+    "stack:down": "docker compose -p advtest-e2e -f ../docker-compose.yml -f ../docker-compose.e2e.yml down -v",
+    "stack:logs": "docker compose -p advtest-e2e -f ../docker-compose.yml -f ../docker-compose.e2e.yml logs",
+    "fixtures:model": "docker compose -p advtest-e2e -f ../docker-compose.yml -f ../docker-compose.e2e.yml run --rm --no-deps worker python /fixtures/make_model.py",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:slow": "playwright test --grep @slow",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0",
+    "jszip": "^3.10.1"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "taskId": "44444444-4444-4444-4444-444444444444",
+  "name": "Gotowy zaatakowany dataset",
+  "mode": "evaluate",
+  "trainingMode": null,
+  "model": "mobilenet_v2",
+  "customModelPath": null,
+  "attack": null,
+  "attackParams": null,
+  "skipAttack": true,
+  "datasetId": "ds-attacked",
+  "datasetPath": "/shared/datasets/ds-attacked",
+  "epochs": null,
+  "learningRate": null,
+  "freezeLayers": null,
+  "mappingCsvPath": "/shared/mappings/ds-attacked_mapping.csv"
+}

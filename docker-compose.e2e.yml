@@ -1,0 +1,30 @@
+services:
+  rabbitmq:
+    container_name: advtest-e2e-rabbitmq
+
+  backend:
+    environment:
+      - ENABLE_DEV_ENDPOINTS=true
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/api/models')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  worker:
+    command: dramatiq worker --processes 1 --threads 1
+    volumes:
+      - ./e2e/fixtures:/fixtures
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+  mongo-express:
+    profiles: ["debug"]

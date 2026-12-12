@@ -1,0 +1,9 @@
+dramatiq==2.1.0
+idna==3.13
+pika==1.4.1
+requests==2.32.3
+pillow
+numpy
+scipy
+scikit-image
+lpips

@@ -1,0 +1,45 @@
+services:
+  rabbitmq:
+    extends:
+      file: docker-compose.yml
+      service: rabbitmq
+
+  backend:
+    extends:
+      file: docker-compose.yml
+      service: backend
+
+  worker:
+    extends:
+      file: docker-compose.yml
+      service: worker
+    build:
+      context: ./worker
+      args:
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu130}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  frontend:
+    extends:
+      file: docker-compose.yml
+      service: frontend
+
+  mongo:
+    extends:
+      file: docker-compose.yml
+      service: mongo
+
+  mongo-express:
+    extends:
+      file: docker-compose.yml
+      service: mongo-express
+
+volumes:
+  shared_data:
+  mongo_data:

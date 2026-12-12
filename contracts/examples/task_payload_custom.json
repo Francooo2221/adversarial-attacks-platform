@@ -1,0 +1,17 @@
+{
+  "taskId": "33333333-3333-3333-3333-333333333333",
+  "name": "Własny model + DeepFool",
+  "mode": "evaluate",
+  "trainingMode": null,
+  "model": "custom:abc-123",
+  "customModelPath": "/shared/models/abc-123_model.pt",
+  "attack": "DEEPFOOL",
+  "attackParams": {"max_iter": 5, "overshoot": 0.02},
+  "skipAttack": false,
+  "datasetId": "ds-clean",
+  "datasetPath": "/shared/datasets/ds-clean",
+  "epochs": null,
+  "learningRate": null,
+  "freezeLayers": null,
+  "mappingCsvPath": "/shared/mappings/ds-clean_mapping.csv"
+}

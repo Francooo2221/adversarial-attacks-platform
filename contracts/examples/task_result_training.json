@@ -1,0 +1,9 @@
+{
+  "taskId": "22222222-2222-2222-2222-222222222222",
+  "status": "RUNNING",
+  "phase": "TRAINING",
+  "progress": 33.3,
+  "epoch": 1,
+  "total_epochs": 3,
+  "loss": 0.6931
+}

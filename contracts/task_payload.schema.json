@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_payload.schema.json",
+  "title": "Wiadomość zadania backend -> worker (RabbitMQ, kolejka worker_queue)",
+  "description": "Produkowana przez TaskService.create_task (backend), konsumowana przez worker.execute_task.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "taskId", "name", "mode", "trainingMode", "model", "customModelPath", "attack", "attackParams", "skipAttack",
+    "datasetId", "datasetPath", "epochs", "learningRate", "freezeLayers", "mappingCsvPath"
+  ],
+  "properties": {
+    "taskId": {"type": "string", "minLength": 1},
+    "name": {"type": "string"},
+    "mode": {"enum": ["evaluate", "train"]},
+    "trainingMode": {
+      "enum": ["finetune", "full", null],
+      "description": "finetune = start z obecnych wag modelu; full = nauka od zera na losowych wagach; null = bez treningu."
+    },
+    "model": {"type": "string", "minLength": 1},
+    "customModelPath": {"type": ["string", "null"]},
+    "attack": {"type": ["string", "null"]},
+    "attackParams": {
+      "type": ["object", "null"],
+      "additionalProperties": {"type": "number"}
+    },
+    "skipAttack": {"type": "boolean"},
+    "datasetId": {"type": "string", "minLength": 1},
+    "datasetPath": {"type": "string", "minLength": 1},
+    "epochs": {"type": ["integer", "null"], "minimum": 1},
+    "learningRate": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "freezeLayers": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Liczba początkowych warstw (Conv2d/Linear) zamrożonych na czas fine-tuningu; null = trenowane wszystkie."
+    },
+    "mappingCsvPath": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "train"}}},
+      "then": {"properties": {"trainingMode": {"enum": ["finetune", "full"]}, "epochs": {"type": "integer"}, "learningRate": {"type": "number"}}}
+    },
+    {
+      "if": {"properties": {"mode": {"const": "evaluate"}}},
+      "then": {"properties": {"trainingMode": {"const": null}, "epochs": {"type": "null"}, "learningRate": {"type": "null"}, "freezeLayers": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"trainingMode": {"const": "full"}}, "required": ["trainingMode"]},
+      "then": {"properties": {"freezeLayers": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"skipAttack": {"const": true}}},
+      "then": {"properties": {"attack": {"type": "null"}, "attackParams": {"type": "null"}}},
+      "else": {"properties": {"attack": {"type": "string"}, "attackParams": {"type": "object"}}}
+    },
+    {
+      "if": {"properties": {"model": {"pattern": "^custom:"}}},
+      "then": {"properties": {"customModelPath": {"type": "string"}}},
+      "else": {"properties": {"customModelPath": {"type": "null"}}}
+    }
+  ]
+}

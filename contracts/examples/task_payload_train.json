@@ -1,0 +1,17 @@
+{
+  "taskId": "22222222-2222-2222-2222-222222222222",
+  "name": "Fine-tuning + PGD",
+  "mode": "train",
+  "trainingMode": "finetune",
+  "model": "resnet18",
+  "customModelPath": null,
+  "attack": "PGD",
+  "attackParams": {"epsilon": 0.05, "alpha": 0.01, "num_iter": 3},
+  "skipAttack": false,
+  "datasetId": "ds-clean",
+  "datasetPath": "/shared/datasets/ds-clean",
+  "epochs": 3,
+  "learningRate": 0.0001,
+  "freezeLayers": 1,
+  "mappingCsvPath": "/shared/mappings/ds-clean_mapping.csv"
+}

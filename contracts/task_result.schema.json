@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_result.schema.json",
+  "title": "Plik wyniku worker -> backend (/shared/results/<taskId>.json)",
+  "description": "Zapisywany przez worker (results.write_result), czytany przez backend (TaskService._enrich, ReportService).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["taskId", "status"],
+  "properties": {
+    "taskId": {"type": "string", "minLength": 1},
+    "status": {"enum": ["RUNNING", "COMPLETED", "FAILED", "CANCELLED"]},
+    "phase": {"const": "TRAINING"},
+    "model": {"type": "string"},
+    "attack_type": {"type": "string"},
+    "attack_name": {"type": "string"},
+    "samples_tested": {"type": "integer", "minimum": 0},
+    "images_processed": {"type": "integer", "minimum": 0},
+    "progress": {"type": "number", "minimum": 0, "maximum": 100},
+    "successful_attacks": {"type": "integer", "minimum": 0},
+    "attack_success_rate": {"type": "number", "minimum": 0, "maximum": 100},
+    "clean_accuracy": {"type": "number", "minimum": 0, "maximum": 100},
+    "robust_accuracy": {"type": "number", "minimum": 0, "maximum": 100},
+    "accuracy": {"type": "number", "minimum": 0, "maximum": 100},
+    "lpips": {"type": ["number", "null"]},
+    "ssim": {"type": ["number", "null"]},
+    "example_original_path": {"type": "string"},
+    "example_attacked_path": {"type": "string"},
+    "endTime": {"type": "string", "format": "date-time"},
+    "error": {"type": "string"},
+    "epoch": {"type": "integer", "minimum": 1},
+    "total_epochs": {"type": "integer", "minimum": 1},
+    "loss": {"type": "number"},
+    "training_mode": {"enum": ["finetune", "full"]},
+    "epochs": {"type": "integer", "minimum": 1},
+    "learning_rate": {"type": "number"},
+    "final_loss": {"type": "number"},
+    "training_duration_seconds": {"type": "number", "minimum": 0},
+    "frozen_layers": {"type": "integer", "minimum": 0},
+    "total_layers": {"type": "integer", "minimum": 1},
+    "trained_model_id": {"type": "string"},
+    "trained_model_name": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"phase": {"const": "TRAINING"}}, "required": ["phase"]},
+      "then": {"required": ["progress", "epoch", "total_epochs", "loss"], "properties": {"status": {"const": "RUNNING"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "RUNNING"}}, "not": {"required": ["phase"]}},
+      "then": {"required": ["model", "attack_type", "samples_tested", "images_processed", "progress"]}
+    },
+    {
+      "if": {"properties": {"status": {"const": "COMPLETED"}}},
+      "then": {"required": ["model", "attack_type", "samples_tested", "images_processed", "progress", "accuracy", "endTime"]}
+    },
+    {
+      "if": {"properties": {"status": {"const": "FAILED"}}},
+      "then": {"required": ["error", "endTime"]}
+    },
+    {
+      "if": {"properties": {"status": {"const": "CANCELLED"}}},
+      "then": {"required": ["error", "endTime"]}
+    }
+  ]
+}

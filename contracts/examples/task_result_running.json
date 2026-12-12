@@ -1,0 +1,9 @@
+{
+  "taskId": "11111111-1111-1111-1111-111111111111",
+  "status": "RUNNING",
+  "model": "resnet18",
+  "attack_type": "FGSM",
+  "samples_tested": 40,
+  "images_processed": 10,
+  "progress": 25.0
+}

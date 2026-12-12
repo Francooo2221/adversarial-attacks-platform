@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "register_model.schema.json",
+  "title": "Rejestracja wytrenowanego modelu worker -> backend (POST /api/internal/custom-models)",
+  "description": "Wysyłana przez worker/backend_client.register_trained_model, przyjmowana przez schemat RegisterTrainedModel w backendzie.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modelId", "name", "fileName", "filePath"],
+  "properties": {
+    "modelId": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "fileName": {"type": "string", "pattern": "\\.(pt|pth)$"},
+    "filePath": {"type": "string", "minLength": 1},
+    "layerCount": {"type": ["integer", "null"], "minimum": 1}
+  }
+}

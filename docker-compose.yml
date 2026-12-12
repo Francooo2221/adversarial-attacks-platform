@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit consumer_timeout 25200000"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - shared_data:/shared
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - MONGO_URL=mongodb://mongo:27017
+      - MONGO_DB=mydb
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/%2f
+      - ENABLE_DEV_ENDPOINTS=${ENABLE_DEV_ENDPOINTS:-false}
+    depends_on:
+      - rabbitmq
+
+  worker:
+    build: ./worker
+    volumes:
+      - ./worker:/app
+      - shared_data:/shared
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - BACKEND_URL=http://backend:3000
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/%2f
+    depends_on:
+      rabbitmq:
+        condition: service_started
+      backend:
+        condition: service_started
+    command: sh -c "sleep 10 && dramatiq worker --processes 1 --threads 1"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  mongo:
+    image: mongo:7
+    ports:
+      - 27017:27017
+    volumes: 
+      - mongo_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=mydb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  mongo-express:
+    image: mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongo:27017
+      - ME_CONFIG_BASICAUTH_ENBALED=true
+      - ME_CONFIG_BASICAUTH_USERNAME=webuser
+      - ME_CONFIG_BASICAUTH_PASSWORD=webpass
+    depends_on:
+      - mongo
+  
+volumes:
+  shared_data:
+  mongo_data:

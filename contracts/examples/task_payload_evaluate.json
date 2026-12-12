@@ -1,0 +1,17 @@
+{
+  "taskId": "11111111-1111-1111-1111-111111111111",
+  "name": "FGSM na ResNet-18",
+  "mode": "evaluate",
+  "trainingMode": null,
+  "model": "resnet18",
+  "customModelPath": null,
+  "attack": "FGSM",
+  "attackParams": {"epsilon": 0.1},
+  "skipAttack": false,
+  "datasetId": "ds-clean",
+  "datasetPath": "/shared/datasets/ds-clean",
+  "epochs": null,
+  "learningRate": null,
+  "freezeLayers": null,
+  "mappingCsvPath": "/shared/mappings/ds-clean_mapping.csv"
+}

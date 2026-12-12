@@ -1,0 +1,17 @@
+{
+  "taskId": "66666666-6666-6666-6666-666666666666",
+  "name": "Pełne uczenie + PGD",
+  "mode": "train",
+  "trainingMode": "full",
+  "model": "resnet18",
+  "customModelPath": null,
+  "attack": "PGD",
+  "attackParams": {"epsilon": 0.05, "alpha": 0.01, "num_iter": 3},
+  "skipAttack": false,
+  "datasetId": "ds-clean",
+  "datasetPath": "/shared/datasets/ds-clean",
+  "epochs": 20,
+  "learningRate": 0.001,
+  "freezeLayers": null,
+  "mappingCsvPath": "/shared/mappings/ds-clean_mapping.csv"
+}
